@@ -53,10 +53,12 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const navItems = [
     { id: 'dashboard', label: t.nav.dashboard },
+    { id: 'sdgs', label: (t.nav as any).sdgs || 'SDGs Cerdas Berdaya' },
     { id: 'mastery', label: (t.nav as any).mastery || 'Finance Mastery', isMastery: true },
     { id: 'compliance', label: 'Risk Map Syariah' },
     { id: 'projection', label: 'Proyeksi AI Syariah' },
     { id: 'trading', label: t.nav.autoTrading },
+    { id: 'waqf', label: (t.nav as any).waqf || 'Wakaf Tunai Smart Contract' },
     { id: 'vouchers', label: t.nav.vouchers },
     { id: 'expenses', label: t.nav.expenses },
     { id: 'bills', label: t.nav.bills },

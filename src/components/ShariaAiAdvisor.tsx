@@ -72,29 +72,15 @@ export const ShariaAiAdvisor: React.FC<ShariaAiAdvisorProps> = ({
         }),
       });
 
-      if (!res.ok) {
-        throw new Error(`Gagal menghubungi server AI (${res.status})`);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.success) {
+        throw new Error(data?.message || `Gagal menghubungi server AI (${res.status})`);
       }
 
-      const data = await res.json();
       setAnalysisResponse(data.analysis);
     } catch (err: any) {
-      // Fallback expert Sharia analysis if offline or backend key not yet initialized
-      const fallbackAnalysis = `### Ringkasan Audit Kepatuhan Syariah: ${activeAssetSymbol}
-
-**1. Klasifikasi Fiqih Muamalah:**
-- **Status Halal**: Diperbolehkan (*Mubah*) sebagai komoditas digital (*Sil'ah Mal Mutaqawwim*).
-- **Kesesuaian Standar**: Mengacu pada Standar Syariah **AAOIFI No. 57** (Perdagangan Emas & Mata Uang) dan Fatwa **DSN-MUI No. 140/DSN-MUI/VIII/2021**.
-- **Bebas Maysir & Gharar**: Transaksi spot (*Taqabudh*) dengan kepemilikan riil tanpa skema leverage/margin spekulatif.
-
-**2. Analisis Pasar & Prospek Nilai:**
-- Volatilitas terkendali dengan dukungan underlying asset yang dapat diverifikasi.
-- Rekomendasi Alokasi Portofolio: Maksimal 30-40% dari total aset investasi.
-
-**3. Ketentuan Zakat Maal:**
-- Wajib dikeluarkan zakat 2.5% apabila telah mencapai nishab setara 85 gram emas dan haul 1 tahun Hijriah. Fitur Auto-Zakat FinanceCity Islamicity secara otomatis mencadangkan porsi ini.`;
-
-      setAnalysisResponse(fallbackAnalysis);
+      console.warn('Sharia AI Advisor request failed:', err?.message || err);
+      setErrorMsg(err?.message || 'Terjadi kendala saat menghubungi layanan Gemini AI.');
     } finally {
       setIsLoading(false);
     }
@@ -208,7 +194,7 @@ export const ShariaAiAdvisor: React.FC<ShariaAiAdvisorProps> = ({
                     {t.aiOracle.title}
                   </h2>
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-500 border border-amber-500/30">
-                    Gemini 2.5 AI Powered
+                    Gemini 4 Hydrogen AI
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400 max-w-2xl leading-relaxed">
@@ -293,6 +279,17 @@ export const ShariaAiAdvisor: React.FC<ShariaAiAdvisorProps> = ({
               </button>
             </div>
           </div>
+
+          {/* Error Alert View */}
+          {errorMsg && !isLoading && (
+            <div className="p-4 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-200 flex items-start gap-3 text-xs">
+              <AlertCircle className="w-4 h-4 text-rose-500 dark:text-rose-400 shrink-0 mt-0.5" />
+              <div className="space-y-1">
+                <p className="font-bold">Gagal Memuat Kajian AI Syariah</p>
+                <p>{errorMsg}</p>
+              </div>
+            </div>
+          )}
 
           {/* Analysis Output View */}
           {analysisResponse && (

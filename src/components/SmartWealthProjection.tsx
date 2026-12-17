@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   TrendingUp,
   Sparkles,
@@ -83,13 +83,15 @@ export const SmartWealthProjection: React.FC<SmartWealthProjectionProps> = ({
   // AI Wealth Insights States
   const [aiData, setAiData] = useState<AiWealthProjectionResponse | null>(null);
   const [isLoadingAi, setIsLoadingAi] = useState<boolean>(false);
-  const [aiSource, setAiSource] = useState<string>('financecity-wealth-oracle-engine');
+  const [aiError, setAiError] = useState<string | null>(null);
+  const [aiSource, setAiSource] = useState<string>('gemini-4-hydrogen');
   const [customQuestion, setCustomQuestion] = useState<string>('');
   const [isAskingCustom, setIsAskingCustom] = useState<boolean>(false);
 
-  // Fetch AI Wealth Projection from Backend API
+  // Fetch AI Wealth Projection from Backend API (triggered explicitly by user to protect quota)
   const fetchAiWealthProjection = async (promptQuestion?: string) => {
     setIsLoadingAi(true);
+    setAiError(null);
     try {
       const res = await fetch('/api/ai/wealth-projection', {
         method: 'POST',
@@ -112,27 +114,23 @@ export const SmartWealthProjection: React.FC<SmartWealthProjectionProps> = ({
         }),
       });
 
-      if (!res.ok) {
-        throw new Error(`Server returned ${res.status}`);
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json?.success) {
+        throw new Error(json?.message || `Gagal memuat analisis proyeksi AI (${res.status})`);
       }
 
-      const json = await res.json();
-      if (json.success && json.data) {
+      if (json.data) {
         setAiData(json.data);
-        setAiSource(json.source || 'gemini-3.8-flash');
+        setAiSource(json.source || 'gemini-4-hydrogen');
       }
-    } catch (err) {
-      console.warn('Using client-side fallback projection insights:', err);
+    } catch (err: any) {
+      console.warn('AI wealth projection request failed:', err?.message || err);
+      setAiError(err?.message || 'Terjadi kendala saat menghubungi layanan Gemini AI.');
     } finally {
       setIsLoadingAi(false);
       setIsAskingCustom(false);
     }
   };
-
-  // Initial load of AI projection
-  useEffect(() => {
-    fetchAiWealthProjection();
-  }, [horizonYears, selectedGoal, selectedScenario]);
 
   // Compute Mathematical Projection Points
   const projectionPoints: YearlyProjectionPoint[] = useMemo(() => {
@@ -316,7 +314,7 @@ export const SmartWealthProjection: React.FC<SmartWealthProjectionProps> = ({
               </h2>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center gap-1">
                 <Sparkles className="w-3 h-3 text-amber-300" />
-                Gemini 3.8 Flash
+                Gemini 4 Hydrogen
               </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-2xl">
@@ -830,7 +828,7 @@ export const SmartWealthProjection: React.FC<SmartWealthProjectionProps> = ({
           onMilestonesChange={setActiveCustomMilestones}
         />
 
-        {/* AI Strategic Intelligence Section (Gemini 3.8 Flash) */}
+        {/* AI Strategic Intelligence Section (Gemini 4 Hydrogen) */}
         <div className="p-5 rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/10 via-slate-900/60 to-teal-500/5 space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-2">
@@ -847,21 +845,54 @@ export const SmartWealthProjection: React.FC<SmartWealthProjectionProps> = ({
               </div>
             </div>
 
-            {aiData?.cagrForecast && (
+            {aiData?.cagrForecast ? (
               <div className="flex items-center gap-2 text-xs">
                 <span className="px-2.5 py-1 rounded-lg bg-slate-800 text-emerald-400 font-bold border border-slate-700">
                   CAGR Rekomendasi: {(aiData.cagrForecast.aiOptimized * 100).toFixed(1)}% p.a.
                 </span>
               </div>
+            ) : (
+              <button
+                onClick={() => fetchAiWealthProjection()}
+                disabled={isLoadingAi}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-all disabled:opacity-50"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>{isLoadingAi ? 'Menganalisis...' : 'Hasilkan Analisis AI'}</span>
+              </button>
             )}
           </div>
 
+          {aiError && !isLoadingAi && (
+            <div className="p-3.5 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-200 flex items-start gap-2.5 text-xs">
+              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+              <div className="flex-1 space-y-1.5">
+                <p className="font-semibold">Analisis AI Sementara Tidak Tersedia</p>
+                <p className="text-rose-200/90">{aiError}</p>
+                <button
+                  onClick={() => fetchAiWealthProjection()}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-100 font-semibold"
+                >
+                  <RefreshCw className="w-3 h-3" /> Coba Lagi
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* AI Executive Summary */}
           <div className="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 text-xs text-slate-300 leading-relaxed whitespace-pre-line">
-            {aiData?.executiveSummary || (
+            {aiData?.executiveSummary ? (
+              aiData.executiveSummary
+            ) : isLoadingAi ? (
               <div className="flex items-center gap-2 text-slate-400">
                 <RefreshCw className="w-4 h-4 animate-spin text-emerald-400" />
                 <span>Menghasilkan wawasan proyeksi syariah cerdas...</span>
+              </div>
+            ) : (
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-slate-400">
+                <span>
+                  Grafik simulasi di atas diperbarui otomatis secara lokal. Klik tombol <strong className="text-emerald-400">Hasilkan Analisis AI</strong> atau ajukan skenario kustom di bawah untuk konsultasi mendalam dengan Gemini AI.
+                </span>
               </div>
             )}
           </div>

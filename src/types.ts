@@ -34,6 +34,7 @@ export interface TradeOrder {
   status: 'EXECUTED' | 'MATCHING' | 'SETTLED';
   shariaMode: 'Mudharabah' | 'Murabahah' | 'Musyarakah';
   zakatDeductionIDR: number;
+  waqfAllocationIDR?: number;
 }
 
 export interface AutoTradingConfig {
@@ -84,7 +85,7 @@ export interface EncryptedUserHistory {
   timestamp: string;
   activity: string;
   amountIDR?: number;
-  category: 'TRADE' | 'WITHDRAW' | 'VOUCHER' | 'BANK_SYNC' | 'SECURITY' | 'ZAKAT';
+  category: 'TRADE' | 'WITHDRAW' | 'VOUCHER' | 'BANK_SYNC' | 'SECURITY' | 'ZAKAT' | 'WAQF';
   cipherText: string;
   signature: string;
   isDecrypted?: boolean;
@@ -127,7 +128,7 @@ export interface PushNotification {
   title: string;
   message: string;
   timestamp: string;
-  type: 'TRADE_SUCCESS' | 'WITHDRAWAL' | 'VOUCHER' | 'SECURITY' | 'BILL_REMINDER' | 'BANK_SYNC' | 'ZAKAT_DISBURSED' | 'HAUL_REMINDER' | 'GOLD_PRICE_ALERT';
+  type: 'TRADE_SUCCESS' | 'WITHDRAWAL' | 'VOUCHER' | 'SECURITY' | 'BILL_REMINDER' | 'BANK_SYNC' | 'ZAKAT_DISBURSED' | 'HAUL_REMINDER' | 'GOLD_PRICE_ALERT' | 'WAQF_ALLOCATED';
   read: boolean;
   amountIDR?: number;
   actionUrl?: string;
@@ -591,6 +592,161 @@ export interface DcaSimulationYear {
   netBalanceIDR: number;
   inflationAdjustedBalanceIDR: number;
   isNisabExceeded: boolean;
+}
+
+// ==========================================
+// Smart Empowered SDGs (SDGs Cerdas Berdaya) Types
+// ==========================================
+export type MaqasidPillar =
+  | 'Hifzh al-Mal (Perlindungan Harta)'
+  | 'Hifzh an-Nafs (Perlindungan Jiwa)'
+  | 'Hifzh al-Aql (Perlindungan Akal)'
+  | "Hifzh al-Bi'ah (Kelestarian Alam)"
+  | 'Hifzh an-Nasl (Keluarga & Generasi)';
+
+export interface SmartSdgGoalItem {
+  id: string;
+  sdgNumber: number;
+  sdgCode: string;
+  title: string;
+  englishTitle: string;
+  maqasidPillar: MaqasidPillar;
+  shariaInstrument: string;
+  accentHex: string;
+  portfolioCoveragePct: number;
+  communityBenchmarkPct: number;
+  allocatedAnnualIDR: number;
+  unitLabel: string;
+  userImpactUnits: number;
+  description: string;
+  targetIndicator: string;
+}
+
+export interface SdgEmpowermentProgram {
+  id: string;
+  title: string;
+  sdgNumber: number;
+  sdgLabel: string;
+  maqasidPillar: MaqasidPillar;
+  partnerAmil: 'BAZNAS RI' | 'Dompet Dhuafa' | 'Rumah Zakat' | 'LAZISMU' | 'Wakaf Salman';
+  region: string;
+  category: 'economic' | 'education' | 'health' | 'environment' | 'food';
+  targetFundingIDR: number;
+  collectedFundingIDR: number;
+  beneficiariesTarget: string;
+  costPerUnitIDR: number;
+  unitName: string;
+  shariaVerificationCode: string;
+  expectedSroiMultiplier: string;
+}
+
+export interface AiSdgAdvisorResponse {
+  headline: string;
+  maqasidSynergyScore: number;
+  emeraldGuidance: string;
+  allocationMix: {
+    umkmProduktifPct: number;
+    pendidikanSantriPct: number;
+    kesehatanGiziPct: number;
+    airEnergiHijauPct: number;
+    panganDaruratPct: number;
+  };
+  prioritySdgActions: {
+    sdgNumber: number;
+    sdgTitle: string;
+    maqasidPillar: string;
+    shariaInstrument: string;
+    recommendedAllocationPct: number;
+    estimatedBeneficiaries: string;
+    actionStep: string;
+  }[];
+  customAnswer?: string;
+}
+
+// ==========================================
+// Productive Cash Waqf Smart Contract Types
+// ==========================================
+export type WaqfSector = 'HEALTH' | 'EDUCATION';
+
+export type WaqfNadzirPartner =
+  | 'BWI (Badan Wakaf Indonesia)'
+  | 'Wakaf Salman ITB'
+  | 'Dompet Dhuafa Wakaf'
+  | 'LAZISMU Wakaf';
+
+export interface WaqfFacilityProject {
+  id: string;
+  title: string;
+  sector: WaqfSector;
+  region: string;
+  nadzir: WaqfNadzirPartner;
+  constructionStage: string;
+  targetFundingIDR: number;
+  collectedFundingIDR: number;
+  userContributionIDR: number;
+  beneficiariesEstimate: string;
+  shariaContractNumber: string;
+  description: string;
+}
+
+export interface WaqfSmartContractConfig {
+  isEnabled: boolean;
+  contractAddress: string;
+  allocationPercent: number; // % of net automated trading profit (1 - 25%)
+  healthSharePercent: number; // % of waqf allocation routed to health facilities (0 - 100%)
+  educationSharePercent: number; // 100 - healthSharePercent
+  selectedHealthProjectId: string;
+  selectedEducationProjectId: string;
+  nadzirPartner: WaqfNadzirPartner;
+  executionMode: 'PER_TRADE' | 'BATCH_THRESHOLD';
+  shariaStandard: string;
+  totalAllocatedFromTradingIDR: number;
+  totalDirectWaqfIDR: number;
+  totalHealthRoutedIDR: number;
+  totalEducationRoutedIDR: number;
+  autoAllocationCount: number;
+  lastExecutedTxHash?: string;
+  lastExecutedAt?: string;
+}
+
+export interface WaqfContractExecutionEvent {
+  id: string;
+  timestamp: string;
+  triggerType: 'AUTO_TRADE_SPLIT' | 'DIRECT_IKRAR' | 'CONTRACT_PARAM_UPDATE';
+  sourceTradeId?: string;
+  sourcePair?: string;
+  grossTradingProfitIDR: number;
+  allocationPercentApplied: number;
+  totalWaqfIDR: number;
+  healthAmountIDR: number;
+  educationAmountIDR: number;
+  healthProjectTitle: string;
+  educationProjectTitle: string;
+  nadzir: WaqfNadzirPartner;
+  txHash: string;
+  blockNumber: number;
+  aktaIkrarNumber: string;
+}
+
+export interface WaqfDividendAuditRecord {
+  id: string;
+  distributedAt: string;
+  assetSource: string;
+  facilityId: string;
+  facilityTitle: string;
+  sector: WaqfSector;
+  region: string;
+  nadzir: WaqfNadzirPartner;
+  beneficiaryCategory: string;
+  beneficiariesReached: number;
+  grossYieldIDR: number;
+  nazhirFeeIDR: number; // <= 10% compliant with UU No. 41/2004 Pasal 12
+  netDividendDisbursedIDR: number;
+  auditStatus: 'VERIFIED_ON_CHAIN' | 'AUDITED_DPS';
+  bwiVoucherRef: string;
+  proofTxHash: string;
+  blockNumber: number;
+  auditorNote: string;
 }
 
 

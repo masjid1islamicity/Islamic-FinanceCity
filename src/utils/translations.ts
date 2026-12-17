@@ -9,6 +9,8 @@ export const translations = {
     autoEarnToday: 'Hasil Otomatis Hari Ini',
     nav: {
       dashboard: 'Dasbor Aset',
+      sdgs: 'SDGs Cerdas Berdaya',
+      waqf: 'Wakaf Tunai Smart Contract',
       mastery: 'Finance & Investment Mastery',
       autoTrading: 'Trading Kripto Syariah',
       vouchers: 'Voucher Islamicity',
@@ -171,6 +173,8 @@ export const translations = {
     autoEarnToday: 'Auto-Earned Today',
     nav: {
       dashboard: 'Asset Dashboard',
+      sdgs: 'Smart Empowered SDGs',
+      waqf: 'Cash Waqf Smart Contract',
       mastery: 'Finance & Investment Mastery',
       autoTrading: 'Sharia Crypto Trading',
       vouchers: 'Islamicity Vouchers',
@@ -333,6 +337,8 @@ export const translations = {
     autoEarnToday: 'الأرباح التلقائية اليوم',
     nav: {
       dashboard: 'لوحة الأصول',
+      sdgs: 'أهداف التنمية المستدامة الذكية',
+      waqf: 'الوقف النقدي الذكي',
       mastery: 'إتقان الاستثمار والتمويل',
       autoTrading: 'التداول المشفر الشرعي',
       vouchers: 'قسائم إسلاميسيتي',

@@ -52,7 +52,7 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
     if (filter === 'TRADE') return n.type === 'TRADE_SUCCESS';
     if (filter === 'BILL') return n.type === 'BILL_REMINDER';
     if (filter === 'BANK') return n.type === 'BANK_SYNC';
-    if (filter === 'ZAKAT') return n.type === 'ZAKAT_DISBURSED' || n.type === 'HAUL_REMINDER';
+    if (filter === 'ZAKAT') return n.type === 'ZAKAT_DISBURSED' || n.type === 'HAUL_REMINDER' || n.type === 'WAQF_ALLOCATED';
     return true;
   });
 
@@ -71,6 +71,7 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
       case 'BANK_SYNC':
         return <Building className="w-4 h-4 text-purple-500" />;
       case 'ZAKAT_DISBURSED':
+      case 'WAQF_ALLOCATED':
         return <HeartHandshake className="w-4 h-4 text-teal-400" />;
       case 'SECURITY':
       default:

@@ -25,6 +25,7 @@ import {
   FileDown,
   GraduationCap,
   Users,
+  Globe2,
 } from 'lucide-react';
 import {
   CryptoAsset,
@@ -463,17 +464,27 @@ export const AssetDashboard: React.FC<AssetDashboardProps> = ({
             {t.dashboard.withdrawQuick}
           </button>
           {onNavigateToTab && (
-            <button
-              id="dash-open-mastery-btn"
-              onClick={() => onNavigateToTab('mastery')}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-amber-500/40 bg-gradient-to-r from-amber-500/20 to-amber-600/20 hover:from-amber-500/30 hover:to-amber-600/30 text-amber-300 text-xs font-bold transition-all shadow-xs"
-            >
-              <GraduationCap className="w-4 h-4 text-amber-400" />
-              <span>Mastery Investasi</span>
-              <span className="px-1.5 py-0.2 rounded text-[9px] font-black uppercase bg-amber-500/30 text-amber-200">
-                Akademi
-              </span>
-            </button>
+            <>
+              <button
+                id="dash-open-sdgs-btn"
+                onClick={() => onNavigateToTab('sdgs')}
+                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-500/40 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+              >
+                <Globe2 className="w-4 h-4" />
+                <span>SDGs Cerdas Berdaya</span>
+              </button>
+              <button
+                id="dash-open-mastery-btn"
+                onClick={() => onNavigateToTab('mastery')}
+                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-amber-500/40 bg-gradient-to-r from-amber-500/20 to-amber-600/20 hover:from-amber-500/30 hover:to-amber-600/30 text-amber-300 text-xs font-bold transition-all shadow-xs"
+              >
+                <GraduationCap className="w-4 h-4 text-amber-400" />
+                <span>Mastery Investasi</span>
+                <span className="px-1.5 py-0.2 rounded text-[9px] font-black uppercase bg-amber-500/30 text-amber-200">
+                  Akademi
+                </span>
+              </button>
+            </>
           )}
           <button
             id="dash-financial-goals-btn"

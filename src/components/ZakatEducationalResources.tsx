@@ -242,8 +242,8 @@ export const ZakatEducationalResources: React.FC<ZakatEducationalResourcesProps>
         }),
       });
 
-      const data = await response.json();
-      if (data.success && data.data) {
+      const data = await response.json().catch(() => ({}));
+      if (response.ok && data.success && data.data) {
         setGroundedResult({
           query: q,
           category: data.data.category || selectedCategory,
@@ -252,7 +252,7 @@ export const ZakatEducationalResources: React.FC<ZakatEducationalResourcesProps>
           webSources: data.data.webSources || [],
           timestamp: data.data.timestamp || new Date().toISOString(),
           isGrounded: data.grounded ?? true,
-          sourceEngine: data.source || 'gemini-3.8-flash',
+          sourceEngine: data.source || 'gemini-4-hydrogen',
         });
         // Scroll to the grounded response card smoothly
         setTimeout(() => {
@@ -260,10 +260,10 @@ export const ZakatEducationalResources: React.FC<ZakatEducationalResourcesProps>
           if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }, 100);
       } else {
-        setGroundedError(data.message || 'Gagal memproses jawaban syariah.');
+        setGroundedError(data?.message || `Gagal memproses jawaban syariah (${response.status}).`);
       }
     } catch (err: any) {
-      console.error('Error fetching educational grounded query:', err);
+      console.warn('Educational grounded query failed:', err?.message || err);
       setGroundedError('Koneksi terputus saat mengambil data rujukan syariah.');
     } finally {
       setIsLoadingGrounded(false);
@@ -396,6 +396,16 @@ export const ZakatEducationalResources: React.FC<ZakatEducationalResourcesProps>
       </div>
 
       <div className="p-5 space-y-6">
+        {groundedError && !isLoadingGrounded && (
+          <div className="p-4 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-200 flex items-start gap-3 text-xs">
+            <AlertCircle className="w-4 h-4 text-rose-500 dark:text-rose-400 shrink-0 mt-0.5" />
+            <div className="space-y-1">
+              <p className="font-bold">Gagal Memuat Referensi Search Grounding</p>
+              <p>{groundedError}</p>
+            </div>
+          </div>
+        )}
+
         {/* Dynamic Search Grounded AI Response Box (When user asks a question) */}
         {groundedResult && (
           <div

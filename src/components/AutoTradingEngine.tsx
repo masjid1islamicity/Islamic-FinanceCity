@@ -13,6 +13,7 @@ import {
   Sparkles,
   Calculator,
   ArrowRight,
+  HeartHandshake,
 } from 'lucide-react';
 import {
   CryptoAsset,
@@ -20,6 +21,7 @@ import {
   AutoTradingConfig,
   Language,
   Theme,
+  WaqfSmartContractConfig,
 } from '../types';
 import { translations } from '../utils/translations';
 import { sha256 } from '../utils/cryptoSecurity';
@@ -34,6 +36,8 @@ interface AutoTradingEngineProps {
   theme: Theme;
   onOpenBiometricAuth: (onSuccess: () => void) => void;
   onNavigateToZakatEstimator?: () => void;
+  waqfConfig?: WaqfSmartContractConfig;
+  onNavigateToWaqf?: () => void;
 }
 
 export const AutoTradingEngine: React.FC<AutoTradingEngineProps> = ({
@@ -46,6 +50,8 @@ export const AutoTradingEngine: React.FC<AutoTradingEngineProps> = ({
   theme,
   onOpenBiometricAuth,
   onNavigateToZakatEstimator,
+  waqfConfig,
+  onNavigateToWaqf,
 }) => {
   const t = translations[language];
   const [selectedPair, setSelectedPair] = useState<string>('PAXG/USDT');
@@ -287,6 +293,55 @@ export const AutoTradingEngine: React.FC<AutoTradingEngineProps> = ({
             </div>
           );
         })()}
+
+        {/* Productive Cash Waqf Smart Contract Auto-Routing Banner */}
+        {waqfConfig && (
+          <div className="mt-3 p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <div className="p-2 rounded-xl bg-emerald-500/15 text-emerald-500 mt-0.5 shrink-0">
+                <HeartHandshake className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                    Smart Contract Wakaf Tunai Produktif Otomatis
+                  </span>
+                  <span
+                    className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
+                      waqfConfig.isEnabled
+                        ? 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30'
+                        : 'bg-slate-500/15 text-slate-400 border-slate-500/30'
+                    }`}
+                  >
+                    {waqfConfig.isEnabled
+                      ? `Aktif • ${waqfConfig.allocationPercent}% Profit Trading`
+                      : 'Nonaktif'}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                  Rasio sektor: <strong>{waqfConfig.healthSharePercent}% Kesehatan</strong> &{' '}
+                  <strong>{waqfConfig.educationSharePercent}% Pendidikan</strong> via{' '}
+                  <strong>{waqfConfig.nadzirPartner}</strong> • Total tersalurkan:{' '}
+                  <strong className="font-mono tabular-nums text-emerald-500">
+                    {formatIDR(waqfConfig.totalAllocatedFromTradingIDR + waqfConfig.totalDirectWaqfIDR)}
+                  </strong>
+                </p>
+              </div>
+            </div>
+
+            {onNavigateToWaqf && (
+              <button
+                id="bot-open-waqf-hub-btn"
+                onClick={onNavigateToWaqf}
+                className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shrink-0 whitespace-nowrap transition-all flex items-center gap-1.5 self-start md:self-auto"
+              >
+                <HeartHandshake className="w-3.5 h-3.5" />
+                <span>Kelola Smart Contract Wakaf</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Main Grid: Chart & Order Book */}
@@ -548,6 +603,7 @@ export const AutoTradingEngine: React.FC<AutoTradingEngineProps> = ({
                 <th className="p-3">{t.trading.amount}</th>
                 <th className="p-3">{t.trading.profit}</th>
                 <th className="p-3">Zakat (2.5%)</th>
+                <th className="p-3">Wakaf Produktif</th>
                 <th className="p-3">{t.trading.halalProof}</th>
               </tr>
             </thead>
@@ -579,11 +635,14 @@ export const AutoTradingEngine: React.FC<AutoTradingEngineProps> = ({
                   <td className="p-3 font-mono font-medium">
                     {trade.amount}
                   </td>
-                  <td className="p-3 font-bold text-emerald-500">
+                  <td className="p-3 font-bold text-emerald-500 font-mono tabular-nums">
                     +{formatIDR(trade.profitIDR)}
                   </td>
-                  <td className="p-3 font-medium text-teal-400">
+                  <td className="p-3 font-medium text-teal-400 font-mono tabular-nums">
                     {formatIDR(trade.zakatDeductionIDR)}
+                  </td>
+                  <td className="p-3 font-medium text-emerald-400 font-mono tabular-nums">
+                    {trade.waqfAllocationIDR ? formatIDR(trade.waqfAllocationIDR) : '—'}
                   </td>
                   <td className="p-3">
                     <div className="flex items-center gap-1.5 font-mono text-[11px] text-slate-400">

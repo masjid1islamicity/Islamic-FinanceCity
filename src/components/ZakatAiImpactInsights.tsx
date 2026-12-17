@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
 import {
   Sparkles,
   RefreshCw,
@@ -61,7 +61,7 @@ export const ZakatAiImpactInsights: React.FC<ZakatAiImpactInsightsProps> = ({
   const [insights, setInsights] = useState<ZakatAiInsightsData | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
-  const [source, setSource] = useState<string>('gemini-3.8-flash');
+  const [source, setSource] = useState<string>('gemini-4-hydrogen');
   const [strategyPreset, setStrategyPreset] = useState<StrategyPreset>('comprehensive');
   const [customQuestion, setCustomQuestion] = useState<string>('');
   const [isSubmittingQuestion, setIsSubmittingQuestion] = useState<boolean>(false);
@@ -90,20 +90,22 @@ export const ZakatAiImpactInsights: React.FC<ZakatAiImpactInsightsProps> = ({
           }),
         });
 
-        if (!response.ok) {
-          throw new Error(`Gagal menghubungi mesin analitik AI (${response.status})`);
+        const resData = await response.json().catch(() => ({}));
+        if (!response.ok || !resData?.success) {
+          throw new Error(
+            resData?.message || `Gagal menghubungi mesin analitik AI (${response.status})`
+          );
         }
 
-        const resData = await response.json();
         if (resData && resData.data) {
           setInsights(resData.data);
-          setSource(resData.source || 'gemini-3.8-flash');
+          setSource(resData.source || 'gemini-4-hydrogen');
           setLastUpdated(new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }));
         } else {
           throw new Error('Format respon wawasan AI tidak sesuai.');
         }
       } catch (err: any) {
-        console.error('Error fetching AI Zakat Insights:', err);
+        console.warn('AI Zakat Insights request failed:', err?.message || err);
         setError(err?.message || 'Terjadi kendala saat memproses wawasan zakat AI.');
       } finally {
         setIsLoading(false);
@@ -112,11 +114,6 @@ export const ZakatAiImpactInsights: React.FC<ZakatAiImpactInsightsProps> = ({
     },
     [disbursedRecords, programDistributions, annualImpactGoal, strategyPreset, customQuestion, language]
   );
-
-  // Load initial insights on mount
-  useEffect(() => {
-    fetchInsights('comprehensive');
-  }, []);
 
   const handleStrategyChange = (newPreset: StrategyPreset) => {
     setStrategyPreset(newPreset);
@@ -214,7 +211,7 @@ ${insights.recommendations
                 <h3 className={`text-lg md:text-xl font-bold tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
                   Wawasan Cerdas Zakat AI
                   <span className="ml-2 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                    Gemini 3.8 Flash
+                    Gemini 4 Hydrogen
                   </span>
                 </h3>
                 <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
@@ -348,16 +345,44 @@ ${insights.recommendations
             </div>
           )}
 
+          {/* Initial Ready State (On-demand trigger to conserve API quota) */}
+          {!insights && !isLoading && !error && (
+            <div
+              className={`p-5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+                isDark
+                  ? 'bg-slate-900/70 border-emerald-500/25 text-slate-300'
+                  : 'bg-white border-emerald-200 text-slate-700 shadow-xs'
+              }`}
+            >
+              <div className="space-y-1">
+                <h4 className={`text-sm font-bold flex items-center gap-2 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                  <Sparkles className="w-4 h-4 text-emerald-400" />
+                  <span>Siap Mengaudit Portofolio Zakat & 8 Asnaf Anda</span>
+                </h4>
+                <p className={`text-xs leading-relaxed ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                  Klik tombol di samping atau pilih salah satu fokus optimasi di atas untuk menghasilkan analisis strategis AI secara on-demand.
+                </p>
+              </div>
+              <button
+                onClick={() => fetchInsights()}
+                className="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold shadow-md shadow-emerald-600/20 transition-all"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Hasilkan Wawasan AI</span>
+              </button>
+            </div>
+          )}
+
           {/* Error Banner */}
           {error && !isLoading && (
-            <div className="p-4 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-300 flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 shrink-0 text-rose-400 mt-0.5" />
+            <div className="p-4 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300 flex items-start gap-3">
+              <AlertCircle className="w-5 h-5 shrink-0 text-rose-500 dark:text-rose-400 mt-0.5" />
               <div className="space-y-1 text-xs">
-                <p className="font-semibold text-rose-200">Gagal Memuat Analisis AI</p>
+                <p className="font-semibold text-rose-800 dark:text-rose-200">Gagal Memuat Analisis AI</p>
                 <p>{error}</p>
                 <button
                   onClick={() => fetchInsights()}
-                  className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 font-semibold"
+                  className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-800 dark:text-rose-200 font-semibold"
                 >
                   <RefreshCw className="w-3.5 h-3.5" /> Coba Lagi
                 </button>
@@ -833,7 +858,7 @@ ${insights.recommendations
                         <Sparkles className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                         <div className="space-y-1">
                           <p className="text-[11px] font-bold text-emerald-400">
-                            Jawaban Penasihat Zakat AI (Gemini 3.8 Flash):
+                            Jawaban Penasihat Zakat AI (Gemini 4 Hydrogen):
                           </p>
                           <p className="text-xs leading-relaxed">
                             {insights.customAnswer}
